@@ -11,3 +11,9 @@
 - **B3** `main.js` — `evaluateGameStatus` prüft die Niederlage nur noch per `else if`, wenn nicht gewonnen wurde. Vorher konnten Win und Loss im selben Tick beide auslösen (zwei Sounds, Meldung überschrieben).
 - **B4** `main.css` — Feste `width: 100px` und `height: 100px` aus `.blur` entfernt. Segmente und Frucht behalten beim Game Over ihre Feldgröße.
 - **B6** `index.html` / `main.js` — Anzeige startet mit „5%“ passend zum Slider. `Settings` setzt den Text beim Start zusätzlich über `updateVolumeDisplay()`, damit Anzeige und Startwert nicht wieder auseinanderlaufen.
+
+## [refactor] Code-Qualität (05.12.2026)
+
+- **Q1** `main.js` — `handleFruitCollision` nutzt `document.getElementById("score")` statt der impliziten globalen Variable `score`.
+- **Q2** `main.js` — `detectSnakeCollision` nutzt `some()` statt `forEach` mit Flag.
+- **Q3** `main.js` — Tastenlogik in `detectArrowKeys` zusammengefasst: Tasten werden über `KEY_DIRECTIONS` einer Richtung zugeordnet, eine Richtung wird gepuffert, wenn sie senkrecht zur vorherigen steht (max. 2 im Puffer). Verhalten unverändert (alle 1.470 Kombinationen aus letzter Richtung, Pufferinhalt und Taste gegen die alte Version geprüft).

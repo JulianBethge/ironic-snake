@@ -128,7 +128,7 @@ class Game {
         if (this.detectFruitCollision(this.fruit)) {
             this.biteSound.play();
             this.points += 100;
-            score.innerText = this.points;
+            document.getElementById("score").innerText = this.points;
             this.fruit.removeInstance();
             this.fruit = new Fruit(this.random());
         }
@@ -189,84 +189,23 @@ class Game {
 
     detectArrowKeys() {
         document.addEventListener("keydown", (event) => {
-            if (this.currentGameStatus === this.gameStatus.RUNNING) {
-                const lastMove = this.snakeHead.lastMoves.at(-1);
-                if (this.keysPressed.length === 0) {
-                    if (
-                        (lastMove === "left" || lastMove == "right") &&
-                        (event.key === "ArrowUp" ||
-                            event.key === "w" ||
-                            event.key === "W")
-                    ) {
-                        this.keysPressed.push("up");
-                    }
-                    if (
-                        (lastMove === "up" || lastMove == "down") &&
-                        (event.key === "ArrowRight" ||
-                            event.key === "d" ||
-                            event.key === "D")
-                    ) {
-                        this.keysPressed.push("right");
-                    }
-                    if (
-                        (lastMove === "left" || lastMove == "right") &&
-                        (event.key === "ArrowDown" ||
-                            event.key === "s" ||
-                            event.key === "S")
-                    ) {
-                        this.keysPressed.push("down");
-                    }
-                    if (
-                        (lastMove === "up" || lastMove == "down") &&
-                        (event.key === "ArrowLeft" ||
-                            event.key === "a" ||
-                            event.key === "A")
-                    ) {
-                        this.keysPressed.push("left");
-                    }
-                }
-                if (this.keysPressed.length === 1) {
-                    if (
-                        (this.keysPressed[0] === "left" ||
-                            this.keysPressed[0] == "right") &&
-                        (event.key === "ArrowUp" ||
-                            event.key === "w" ||
-                            event.key === "W")
-                    ) {
-                        this.keysPressed.push("up");
-                    }
-                    if (
-                        (this.keysPressed[0] === "up" ||
-                            this.keysPressed[0] == "down") &&
-                        (event.key === "ArrowRight" ||
-                            event.key === "d" ||
-                            event.key === "D")
-                    ) {
-                        this.keysPressed.push("right");
-                    }
-                    if (
-                        (this.keysPressed[0] === "left" ||
-                            this.keysPressed[0] == "right") &&
-                        (event.key === "ArrowDown" ||
-                            event.key === "s" ||
-                            event.key === "S")
-                    ) {
-                        this.keysPressed.push("down");
-                    }
-                    if (
-                        (this.keysPressed[0] === "up" ||
-                            this.keysPressed[0] == "down") &&
-                        (event.key === "ArrowLeft" ||
-                            event.key === "a" ||
-                            event.key === "A")
-                    ) {
-                        this.keysPressed.push("left");
-                    }
-                }
+            if (this.currentGameStatus !== this.gameStatus.RUNNING) return;
+
+            const direction = KEY_DIRECTIONS[event.key];
+            // the buffer holds at most two queued turns
+            if (!direction || this.keysPressed.length >= 2) return;
+
+            // a turn is only valid if it is perpendicular to the previous direction
+            const previousDirection =
+                this.keysPressed.length === 0
+                    ? this.snakeHead.lastMoves.at(-1)
+                    : this.keysPressed[0];
+
+            if (previousDirection && isHorizontal(previousDirection) !== isHorizontal(direction)) {
+                this.keysPressed.push(direction);
             }
         });
     }
-
 
     setupKeyboardEventListeners() {
         this.detectEscapeKey();
@@ -284,20 +223,12 @@ class Game {
     }
 
     detectSnakeCollision(snakeBody) {
-        let hasCollided = false;
-
-        const head = snakeBody.slice(0, 1);
-        const body = snakeBody.slice(1);
-
-        body.forEach((currentSnakeSegment) => {
-            if (
-                head[0].positionX === currentSnakeSegment.positionX &&
-                head[0].positionY === currentSnakeSegment.positionY
-            ) {
-                hasCollided = true;
-            }
-        });
-        return hasCollided;
+        const [head, ...body] = snakeBody;
+        return body.some(
+            (segment) =>
+                head.positionX === segment.positionX &&
+                head.positionY === segment.positionY
+        );
     }
 
     createSegment(lastSnakeSegment) {
@@ -590,6 +521,13 @@ class Settings {
 }
 
 //game constants
+const KEY_DIRECTIONS = {
+    ArrowUp: "up", w: "up", W: "up",
+    ArrowRight: "right", d: "right", D: "right",
+    ArrowDown: "down", s: "down", S: "down",
+    ArrowLeft: "left", a: "left", A: "left",
+};
+const isHorizontal = (direction) => direction === "left" || direction === "right";
 const COLUMNS = 24; //number of columns/ rows
 const FIELDSIZE = Math.floor(board.offsetWidth / COLUMNS);
 board.style.width = FIELDSIZE * COLUMNS + "px";
