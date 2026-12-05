@@ -154,9 +154,7 @@ class Game {
         if (this.points > 100 * COLUMNS ** 2 - 300) {
             this.winSound.play();
             this.createGameOverMessage("win");
-        }
-
-        if (this.detectSnakeCollision(this.snake)) {
+        } else if (this.detectSnakeCollision(this.snake)) {
             this.lossSound.play();
             this.createGameOverMessage("loss");
         }
@@ -575,11 +573,16 @@ class Settings {
         this.volumeSlider.value = initialSettingValues.soundVolume;
         this.volumeValue = document.getElementById("volume-value");
         this.volume = this.volumeSlider.value / 100;
+        this.updateVolumeDisplay();
         this.volumeSlider.addEventListener("input", this.updateVolume.bind(this));
         this.volumeBubbleSound = new Sound("./sounds/shooting-sound-fx-159024.mp3", this.volume);
     }
-    updateVolume() {
+    updateVolumeDisplay() {
         this.volumeValue.textContent = `Volume-Value: ${this.volumeSlider.value}%`;
+    }
+
+    updateVolume() {
+        this.updateVolumeDisplay();
         this.volume = this.volumeSlider.value / 100;
         this.volumeBubbleSound.sound.volume = this.volume;
         this.volumeBubbleSound.play();

@@ -5,3 +5,9 @@
 - **B1** `index.html` — Doppeltes `class`-Attribut auf `.sides`-Div gefixt (`class="sides" class="flex"` → `class="sides flex"`). `flex: 1` zu `.sides` in CSS hinzugefügt damit das Board zentriert bleibt.
 - **B2** `main.js` — OK-Button Event Listener von `showSettings()` nach `setupHud()` verschoben. Verhindert dass bei jedem Pausieren ein neuer Listener gestapelt wird.
 - **B5** `main.js` — Reihenfolge im Game Loop korrigiert: Richtung einlesen → Bewegen → Fruit-Collision → Status prüfen. Vorher wurde die Frucht mit 1-Tick-Verzögerung gefressen.
+
+## [fix] Bug Fixes Session 2 (05.12.2026)
+
+- **B3** `main.js` — `evaluateGameStatus` prüft die Niederlage nur noch per `else if`, wenn nicht gewonnen wurde. Vorher konnten Win und Loss im selben Tick beide auslösen (zwei Sounds, Meldung überschrieben).
+- **B4** `main.css` — Feste `width: 100px` und `height: 100px` aus `.blur` entfernt. Segmente und Frucht behalten beim Game Over ihre Feldgröße.
+- **B6** `index.html` / `main.js` — Anzeige startet mit „5%“ passend zum Slider. `Settings` setzt den Text beim Start zusätzlich über `updateVolumeDisplay()`, damit Anzeige und Startwert nicht wieder auseinanderlaufen.
